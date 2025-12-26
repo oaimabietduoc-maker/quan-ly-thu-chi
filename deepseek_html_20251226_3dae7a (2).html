@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Thu Chi Công Trình</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#4a6491">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="https://img.icons8.com/color/96/000000/money-bag.png">
+    
+    <style>
+        /* CSS đã được tối ưu */
+        :root {
+            --primary-color: #4a6491;
+            --secondary-color: #2c3e50;
+            --income-color: #27ae60;
+            --expense-color: #e74c3c;
+            --light-bg: #f5f7fa;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: #333;
+            line-height: 1.6;
+            padding: 15px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+        
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+        
+        @media (min-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #444;
+            font-size: 0.9rem;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95rem;
+        }
+        
+        .transaction-type {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .type-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .type-btn.active {
+            border-color: var(--primary-color);
+            background-color: rgba(74, 100, 145, 0.1);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-right: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+        }
+        
+        .income-row { border-left: 4px solid var(--income-color); }
+        .expense-row { border-left: 4px solid var(--expense-color); }
+        
+        .income-amount { color: var(--income-color); font-weight: 600; }
+        .expense-amount { color: var(--expense-color); font-weight: 600; }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin: 0 5px;
+            color: #666;
+        }
+        
+        .project-summary {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .project-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #666;
+            font-size: 0.85rem;
+        }
+        
+        /* Thêm hiệu ứng cho mobile */
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .header { padding: 15px; }
+            .header h1 { font-size: 1.5rem; }
+            .section { padding: 15px; }
+        }
+        
+        /* Animation cho thông báo */
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(-20px); }
+            10% { opacity: 1; transform: translateY(0); }
+            90% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-file-invoice-dollar"></i> Quản Lý Thu Chi Công Trình</h1>
+        <p>Theo dõi thu chi theo ngày, công trình và tổng hợp chi tiết</p>
+    </div>
+    
+    <div class="stats">
+        <div class="stat-card">
+            <h3>Tổng Thu</h3>
+            <div class="stat-value income-amount" id="total-income">0 VNĐ</div>
+            <p>Tổng số tiền đã thu</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Tổng Chi</h3>
+            <div class="stat-value expense-amount" id="total-expense">0 VNĐ</div>
+            <p>Tổng số tiền đã chi</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Số Dư</h3>
+            <div class="stat-value" id="total-balance">0 VNĐ</div>
+            <p>Tổng thu - tổng chi</p>
+        </div>
+    </div>
+    
+    <div class="app-container">
+        <div class="section">
+            <h2 class="section-title"><i class="fas fa-plus-circle"></i> Thêm Giao Dịch Mới</h2>
+            
+            <div class="transaction-type">
+                <button class="type-btn active" data-type="income">
+                    <i class="fas fa-money-bill-wave"></i><br>
+                    Khoản Thu
+                </button>
+                <button class="type-btn" data-type="expense">
+                    <i class="fas fa-hand-holding-usd"></i><br>
+                    Khoản Chi
+                </button>
+            </div>
+            
+            <form id="transaction-form">
+                <div class="form-group">
+                    <label for="date"><i class="far fa-calendar-alt"></i> Ngày thực hiện</label>
+                    <input type="date" id="date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="amount"><i class="fas fa-money-bill-wave"></i> Số tiền (VNĐ)</label>
+                    <input type="number" id="amount" min="0" placeholder="Nhập số tiền" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="project"><i class="fas fa-hard-hat"></i> Công trình</label>
+                    <input type="text" id="project" placeholder="Nhập tên công trình" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description"><i class="fas fa-align-left"></i> Mô tả chi tiết</label>
+                    <input type="text" id="description" placeholder="Nhập mô tả giao dịch" required>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn">
+                        <i class="fas fa-plus-circle"></i> Thêm Giao Dịch
+                    </button>
+                    <button type="button" class="btn" id="reset-btn" style="background-color: #95a5a6;">
+                        <i class="fas fa-redo"></i> Đặt lại
+                    </button>
+                </div>
+            </form>
+            
+            <div class="project-summary">
+                <h3><i class="fas fa-chart-pie"></i> Tổng hợp theo công trình</h3>
+                <div id="project-list">
+                    <p style="text-align: center; color: #777; font-style: italic;">Chưa có dữ liệu công trình</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2 class="section-title"><i class="fas fa-list"></i> Danh sách Giao Dịch</h2>
+            
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="filter-project"><i class="fas fa-filter"></i> Công trình</label>
+                    <select id="filter-project">
+                        <option value="all">Tất cả công trình</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="filter-type"><i class="fas fa-filter"></i> Loại giao dịch</label>
+                    <select id="filter-type">
+                        <option value="all">Tất cả loại</option>
+                        <option value="income">Khoản thu</option>
+                        <option value="expense">Khoản chi</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="filter-date"><i class="fas fa-filter"></i> Tháng/Năm</label>
+                    <input type="month" id="filter-date">
+                </div>
+            </div>
+            
+            <div style="overflow-x: auto;">
+                <table id="transactions-table">
+                    <thead>
+                        <tr>
+                            <th>Ngày</th>
+                            <th>Công trình</th>
+                            <th>Mô tả</th>
+                            <th>Số tiền</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-body">
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: #777; font-style: italic;">
+                                <i class="fas fa-clipboard-list fa-2x"></i><br>
+                                Chưa có giao dịch nào. Hãy thêm giao dịch đầu tiên!
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Ứng dụng Quản lý Thu Chi Công Trình &copy; 2023 - Dữ liệu được lưu trữ trên trình duyệt của bạn</p>
+        <p style="font-size: 0.8rem; margin-top: 5px;">
+            <i class="fas fa-mobile-alt"></i> Có thể cài đặt như ứng dụng điện thoại từ trình duyệt
+        </p>
+    </div>
+
+    <script>
+        // Dữ liệu mẫu
+        let transactions = [
+            {
+                id: 1,
+                date: new Date().toISOString().split('T')[0],
+                amount: 50000000,
+                project: 'Công trình A',
+                description: 'Thanh toán đợt 1',
+                type: 'income'
+            },
+            {
+                id: 2,
+                date: new Date().toISOString().split('T')[0],
+                amount: 15000000,
+                project: 'Công trình A',
+                description: 'Mua vật liệu xây dựng',
+                type: 'expense'
+            },
+            {
+                id: 3,
+                date: new Date().toISOString().split('T')[0],
+                amount: 30000000,
+                project: 'Công trình B',
+                description: 'Thanh toán hợp đồng',
+                type: 'income'
+            },
+            {
+                id: 4,
+                date: new Date().toISOString().split('T')[0],
+                amount: 8000000,
+                project: 'Công trình B',
+                description: 'Chi phí nhân công',
+                type: 'expense'
+            }
+        ];
+        
+        // Lưu dữ liệu vào localStorage
+        function saveData() {
+            localStorage.setItem('quanlythuchi_transactions', JSON.stringify(transactions));
+        }
+        
+        // Tải dữ liệu từ localStorage
+        function loadData() {
+            const saved = localStorage.getItem('quanlythuchi_transactions');
+            if (saved) {
+                try {
+                    transactions = JSON.parse(saved);
+                    // Đảm bảo ID là số
+                    transactions = transactions.map(t => ({
+                        ...t,
+                        id: typeof t.id === 'string' ? parseInt(t.id) : t.id
+                    }));
+                } catch (e) {
+                    console.error('Lỗi khi đọc dữ liệu:', e);
+                }
+            }
+        }
+        
+        // Cập nhật thống kê
+        function updateStats() {
+            let totalIncome = 0;
+            let totalExpense = 0;
+            
+            transactions.forEach(t => {
+                if (t.type === 'income') {
+                    totalIncome += t.amount;
+                } else {
+                    totalExpense += t.amount;
+                }
+            });
+            
+            const totalBalance = totalIncome - totalExpense;
+            
+            document.getElementById('total-income').textContent = 
+                formatCurrency(totalIncome) + ' VNĐ';
+            document.getElementById('total-expense').textContent = 
+                formatCurrency(totalExpense) + ' VNĐ';
+            document.getElementById('total-balance').textContent = 
+                formatCurrency(totalBalance) + ' VNĐ';
+            
+            // Đổi màu số dư nếu âm
+            const balanceElement = document.getElementById('total-balance');
+            if (totalBalance < 0) {
+                balanceElement.style.color = 'var(--expense-color)';
+            } else if (totalBalance > 0) {
+                balanceElement.style.color = 'var(--income-color)';
+            } else {
+                balanceElement.style.color = 'var(--primary-color)';
+            }
+        }
+        
+        // Định dạng tiền tệ
+        function formatCurrency(amount) {
+            return amount.toLocaleString('vi-VN');
+        }
+        
+        // Tải danh sách giao dịch
+        function loadTransactions() {
+            const filterProject = document.getElementById('filter-project').value;
+            const filterType = document.getElementById('filter-type').value;
+            const filterDate = document.getElementById('filter-date').value;
+            
+            let filtered = transactions;
+            
+            // Lọc theo công trình
+            if (filterProject !== 'all') {
+                filtered = filtered.filter(t => t.project === filterProject);
+            }
+            
+            // Lọc theo loại
+            if (filterType !== 'all') {
+                filtered = filtered.filter(t => t.type === filterType);
+            }
+            
+            // Lọc theo tháng
+            if (filterDate) {
+                filtered = filtered.filter(t => t.date.startsWith(filterDate));
+            }
+            
+            // Sắp xếp theo ngày mới nhất
+            filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            const tbody = document.getElementById('transactions-body');
+            
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 40px; color: #777; font-style: italic;">
+                            <i class="fas fa-search fa-2x"></i><br>
+                            Không tìm thấy giao dịch phù hợp
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            let html = '';
+            filtered.forEach(transaction => {
+                const date = new Date(transaction.date);
+                const formattedDate = date.toLocaleDateString('vi-VN');
+                const typeIcon = transaction.type === 'income' ? 
+                    '<i class="fas fa-arrow-down" style="color: var(--income-color);"></i>' : 
+                    '<i class="fas fa-arrow-up" style="color: var(--expense-color);"></i>';
+                
+                html += `
+                    <tr class="${transaction.type}-row">
+                        <td>${formattedDate}</td>
+                        <td><strong>${transaction.project}</strong></td>
+                        <td>${transaction.description}</td>
+                        <td class="${transaction.type}-amount">
+                            ${typeIcon} ${formatCurrency(transaction.amount)} VNĐ
+                        </td>
+                        <td>
+                            <button class="action-btn" onclick="editTransaction(${transaction.id})" title="Sửa">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn" onclick="deleteTransaction(${transaction.id})" title="Xóa" style="color: #e74c3c;">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+        
+        // Cập nhật tổng hợp công trình
+        function updateProjectList() {
+            const projectData = {};
+            
+            transactions.forEach(t => {
+                if (!projectData[t.project]) {
+                    projectData[t.project] = { income: 0, expense: 0 };
+                }
+                
+                if (t.type === 'income') {
+                    projectData[t.project].income += t.amount;
+                } else {
+                    projectData[t.project].expense += t.amount;
+                }
+            });
+            
+            const projectList = document.getElementById('project-list');
+            
+            if (Object.keys(projectData).length === 0) {
+                projectList.innerHTML = '<p style="text-align: center; color: #777; font-style: italic;">Chưa có dữ liệu công trình</p>';
+                return;
+            }
+            
+            let html = '';
+            for (const [project, data] of Object.entries(projectData)) {
+                const balance = data.income - data.expense;
+                const balanceColor = balance < 0 ? 'var(--expense-color)' : 
+                                   balance > 0 ? 'var(--income-color)' : '#666';
+                
+                html += `
+                    <div class="project-item">
+                        <div>
+                            <strong>${project}</strong><br>
+                            <small style="color: #666;">
+                                Thu: ${formatCurrency(data.income)} VNĐ | 
+                                Chi: ${formatCurrency(data.expense)} VNĐ
+                            </small>
+                        </div>
+                        <div>
+                            <strong style="color: ${balanceColor}">
+                                ${formatCurrency(balance)} VNĐ
+                            </strong>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            projectList.innerHTML = html;
+        }
+        
+        // Cập nhật bộ lọc công trình
+        function updateProjectFilter() {
+            const projects = [...new Set(transactions.map(t => t.project))];
+            const select = document.getElementById('filter-project');
+            
+            // Giữ option "Tất cả"
+            select.innerHTML = '<option value="all">Tất cả công trình</option>';
+            
+            projects.forEach(project => {
+                const option = document.createElement('option');
+                option.value = project;
+                option.textContent = project;
+                select.appendChild(option);
+            });
+        }
+        
+        // Thêm giao dịch mới
+        function addTransaction(event) {
+            event.preventDefault();
+            
+            const date = document.getElementById('date').value;
+            const amount = parseInt(document.getElementById('amount').value);
+            const project = document.getElementById('project').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const type = document.querySelector('.type-btn.active').dataset.type;
+            
+            if (!date || !amount || !project || !description) {
+                alert('Vui lòng điền đầy đủ thông tin!');
+                return;
+            }
+            
+            const newTransaction = {
+                id: Date.now(),
+                date,
+                amount,
+                project,
+                description,
+                type
+            };
+            
+            transactions.push(newTransaction);
+            saveData();
+            
+            // Reset form
+            document.getElementById('transaction-form').reset();
+            document.getElementById('date').value = new Date().toISOString().split('T')[0];
+            
+            // Cập nhật giao diện
+            loadTransactions();
+            updateStats();
+            updateProjectList();
+            updateProjectFilter();
+            
+            // Thông báo
+            showNotification(`Đã thêm ${type === 'income' ? 'khoản thu' : 'khoản chi'} thành công!`);
+        }
+        
+        // Xóa giao dịch
+        function deleteTransaction(id) {
+            if (confirm('Bạn có chắc chắn muốn xóa giao dịch này?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                saveData();
+                loadTransactions();
+                updateStats();
+                updateProjectList();
+                updateProjectFilter();
+                showNotification('Đã xóa giao dịch thành công!');
+            }
+        }
+        
+        // Sửa giao dịch
+        function editTransaction(id) {
+            const transaction = transactions.find(t => t.id === id);
+            if (!transaction) return;
+            
+            // Điền thông tin vào form
+            document.getElementById('date').value = transaction.date;
+            document.getElementById('amount').value = transaction.amount;
+            document.getElementById('project').value = transaction.project;
+            document.getElementById('description').value = transaction.description;
+            
+            // Chọn đúng loại giao dịch
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.type === transaction.type) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Xóa giao dịch cũ
+            transactions = transactions.filter(t => t.id !== id);
+            saveData();
+            
+            // Đổi nút thêm thành cập nhật
+            const submitBtn = document.getElementById('transaction-form').querySelector('button[type="submit"]');
+            submitBtn.innerHTML = '<i class="fas fa-save"></i> Cập nhật';
+            submitBtn.style.backgroundColor = '#27ae60';
+            
+            // Scroll đến form
+            document.querySelector('.section').scrollIntoView({ behavior: 'smooth' });
+            
+            // Tạm thời thay đổi sự kiện submit
+            const form = document.getElementById('transaction-form');
+            form.onsubmit = function(e) {
+                addTransaction(e);
+                // Khôi phục nút về trạng thái ban đầu
+                submitBtn.innerHTML = '<i class="fas fa-plus-circle"></i> Thêm Giao Dịch';
+                submitBtn.style.backgroundColor = '';
+                form.onsubmit = addTransaction;
+            };
+        }
+        
+        // Hiển thị thông báo
+        function showNotification(message) {
+            // Tạo thông báo tạm thời
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--primary-color);
+                color: white;
+                padding: 12px 20px;
+                border-radius: 5px;
+                box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+                z-index: 1000;
+                animation: fadeInOut 3s ease-in-out;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // Khởi tạo ứng dụng
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cài đặt ngày mặc định
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+            document.getElementById('filter-date').value = today.slice(0, 7);
+            
+            // Tải dữ liệu đã lưu
+            loadData();
+            
+            // Cập nhật giao diện
+            loadTransactions();
+            updateStats();
+            updateProjectList();
+            updateProjectFilter();
+            
+            // Xử lý chọn loại giao dịch
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // Xử lý form
+            document.getElementById('transaction-form').onsubmit = addTransaction;
+            
+            // Xử lý nút đặt lại
+            document.getElementById('reset-btn').addEventListener('click', function() {
+                document.getElementById('transaction-form').reset();
+                document.getElementById('date').value = today;
+                
+                // Reset loại giao dịch về "Thu"
+                document.querySelectorAll('.type-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.type === 'income') {
+                        btn.classList.add('active');
+                    }
+                });
+            });
+            
+            // Xử lý bộ lọc
+            document.getElementById('filter-project').addEventListener('change', loadTransactions);
+            document.getElementById('filter-type').addEventListener('change', loadTransactions);
+            document.getElementById('filter-date').addEventListener('change', loadTransactions);
+            
+            // Kiểm tra PWA
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js').catch(err => {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+                });
+            }
+            
+            // Thông báo khi offline
+            window.addEventListener('offline', () => {
+                showNotification('Bạn đang offline. Dữ liệu sẽ được lưu cục bộ.');
+            });
+            
+            window.addEventListener('online', () => {
+                showNotification('Đã kết nối lại internet.');
+            });
+            
+            // Thêm sự kiện xuất dữ liệu
+            document.addEventListener('keydown', function(e) {
+                // Ctrl+E để xuất dữ liệu
+                if (e.ctrlKey && e.key === 'e') {
+                    e.preventDefault();
+                    exportData();
+                }
+            });
+        });
+        
+        // Xuất dữ liệu ra file JSON
+        function exportData() {
+            const dataStr = JSON.stringify(transactions, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'du_lieu_thu_chi_' + new Date().toISOString().slice(0,10) + '.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification('Đã xuất dữ liệu thành công!');
+        }
+    </script>
+</body>
+</html>
